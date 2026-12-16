@@ -107,17 +107,6 @@
         "http://10.0.0.6:3109/mcp"
       ]
     },
-    "cloudy-all-mcp": {
-      "type": "stdio",
-      "command": "node",
-      "args": [
-        "${CLAUDE_PROJECT_DIR:-.}/.claude/mcp-connect.mjs",
-        "--mesh",
-        "https://c3-cloudy-all-mcp.mesh.diegonmarcos.com/mcp",
-        "--public",
-        "https://c3-pvt.diegonmarcos.com/cloudy-all-mcp/mcp"
-      ]
-    },
     "cloudy-android-mcp": {
       "type": "stdio",
       "command": "node",
@@ -150,6 +139,14 @@
         "--public",
         "https://c3-pvt.diegonmarcos.com/cloudy-apps-drive-mcp/mcp"
       ]
+    },
+    "cloudy-c3-mcp": {
+      "type": "http",
+      "url": "https://c3-pvt.diegonmarcos.com/cloudy-c3-mcp/mcp",
+      "headers": {
+        "Authorization": "Bearer ${AUTHELIA_BEARER_TOKEN:-}"
+      },
+      "headersHelper": "sh \"${CLAUDE_PROJECT_DIR:-.}/.claude/mcp-auth-headers.sh\""
     },
     "cloudy-cgc-pub-mcp": {
       "type": "stdio",
