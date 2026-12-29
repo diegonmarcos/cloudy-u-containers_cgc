@@ -84,9 +84,9 @@ env:
   # every per-repo package; a package is linked to its SOURCE repo (org.opencontainers.image.
   # source), so the caller's GITHUB_TOKEN cannot write it. Falls back to GITHUB_TOKEN, which
   # degrades to a push failure that names the missing secret.
-  GHCR_TOKEN: ${{ secrets.CGC_GHCR_PAT || github.token }}
-  CGC_GHCR_PAT: ${{ secrets.CGC_GHCR_PAT }}
-  GH_TOKEN: ${{ secrets.CGC_GHCR_PAT || github.token }}
+  GHCR_TOKEN: ${{ secrets.GH_TOKEN_REPO || github.token }}
+  CGC_GHCR_PAT: ${{ secrets.GH_TOKEN_REPO }}
+  GH_TOKEN: ${{ secrets.GH_TOKEN_REPO || github.token }}
   GITHUB_TOKEN: ${{ github.token }}
   GITHUB_ACTOR: ${{ github.actor }}
   CGC_FORCE: ${{ inputs.force == 'true' && '1' || '0' }}

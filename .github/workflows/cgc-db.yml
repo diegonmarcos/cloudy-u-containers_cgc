@@ -175,7 +175,7 @@ jobs:
       repos: ${{ github.event.inputs.repos || '' }}
       force: ${{ github.event.inputs.force || 'false' }}
     secrets:
-      CGC_GHCR_PAT: ${{ secrets.CGC_GHCR_PAT }}
+      CGC_GHCR_PAT: ${{ secrets.GH_TOKEN_REPO }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 
   # Single-phase dispatches only (schedule and phase=both go through per-repo above).
@@ -195,7 +195,7 @@ jobs:
       repos: ${{ github.event.inputs.repos || '' }}
       force: ${{ github.event.inputs.force || 'false' }}
     secrets:
-      CGC_GHCR_PAT: ${{ secrets.CGC_GHCR_PAT }}
+      CGC_GHCR_PAT: ${{ secrets.GH_TOKEN_REPO }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 
   # graphrag accepts a semantic `failure` (one repo failing in a fail-fast:false matrix is
@@ -223,7 +223,7 @@ jobs:
       repos: ${{ github.event.inputs.repos || '' }}
       force: ${{ github.event.inputs.force || 'false' }}
     secrets:
-      CGC_GHCR_PAT: ${{ secrets.CGC_GHCR_PAT }}
+      CGC_GHCR_PAT: ${{ secrets.GH_TOKEN_REPO }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 
   # Propagation onto oci-apps needs the WireGuard mesh and SSH. Both stay in cloud-infra:
