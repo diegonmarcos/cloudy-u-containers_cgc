@@ -468,6 +468,12 @@ ensure_repos() {
     if [ "$CGC_SURFACE" = "pub" ] && printf '%s\n' "$PRIVATE_LIST" | grep -qxF "$lname"; then
       continue
     fi
+    # A per-repo pvt job fetches only its own private repo: one private repo without a
+    # deploy key must not fail the jobs of the others.
+    if [ "$CGC_SURFACE" = "pvt" ] && jq -e --arg r "$lname" '(.runtime.octocode.private_repos // []) | index($r)' "$BJ" >/dev/null \
+      && ! printf '%s\n' $REPOS | grep -qxF "$lname"; then
+      continue
+    fi
     d="$REPOS_ROOT/$lname"
     # PRIVATE repos need a deploy key. $TOKEN here is the job's GITHUB_TOKEN, which is scoped
     # to THIS repo only — it can never clone a different private repo, so `clone cloud-data`

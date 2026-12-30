@@ -59,6 +59,26 @@ ck "pvt surface clones priv-x" "$(skips pvt priv-x)" "clone"
 # The same condition text must be what ensure_repos really runs.
 ck "ensure_repos carries that exact condition" "$(grep -c 'if \[ "\$CGC_SURFACE" = "pub" \] && printf '"'"'%s\\n'"'"' "\$PRIVATE_LIST" | grep -qxF "\$lname"; then' "$T/ensure.sh")" "1"
 
+# ── 2b. a per-repo pvt job clones only its own private repo (#2502) ─────────────────
+awk '/if \[ "\$CGC_SURFACE" = "pvt" \]/{p=1} p{print} p&&/^    fi$/{exit}' "$T/ensure.sh" > "$T/pvtskip.sh"
+cloned() { # $1 surface, $2 selected REPOS -> the repos the loop would go on to clone
+  ( CGC_SURFACE="$1"; REPOS="$2"; export BJ
+    for lname in pub-a priv-x pub-b priv-y; do . "$T/pvtskip.sh"; printf '%s ' "$lname"; done ) }
+ck "pvt job for priv-x leaves priv-y alone" "$(cloned pvt priv-x)" "pub-a priv-x pub-b "
+ck "an unnarrowed pvt run still clones every repo" "$(cloned pvt 'pub-a priv-x pub-b priv-y')" "pub-a priv-x pub-b priv-y "
+ck "the legacy pipeline is unchanged" "$(cloned '' priv-x)" "pub-a priv-x pub-b priv-y "
+
+# Every deploy-key variable the index job sets must be named after a CURRENT private repo:
+# update.sh looks it up by the folded repo name, so a renamed repo is silently cloned without it.
+REAL_BJ="${REAL_BJ:-$ROOT/a_solutions/user-ai_cloud-cgc-pub-mcp/build.json}"
+KNOWN=$(jq -r '.runtime.octocode.private_repos[]' "$REAL_BJ" | tr -c '[:alnum:]\n' '_')
+STALE=""
+for v in $(grep -o 'CGC_DEPLOY_KEY_[A-Za-z0-9_]*:' "$IDX" | sort -u); do
+  n=${v#CGC_DEPLOY_KEY_}; n=${n%:}
+  printf '%s\n' "$KNOWN" | grep -qxF "$n" || STALE="$STALE $n"
+done
+ck "deploy-key variables name current private repos" "$STALE" ""
+
 # ── 3. restore-all: each surface refreshes only its own kg-store, executed ──────────
 awk '/case "\$\{CGC_KG_REFRESH:-surface\}" in/{p=1} p{print} p&&/kg_refresh "\$PVT_CONTAINER"/{exit}' "$RST" > "$T/kg.sh"
 ck "kg refresh snippet extracted" "$(grep -c 'kg_refresh "\$PUB_CONTAINER"' "$T/kg.sh")" "1"
@@ -134,6 +154,8 @@ m() { # $1 name, $2 file var, $3 sed expr
 m pub-keeps-private UPD 's/^          continue$/          :/'
 m pub-ignores-explicit UPD 's/if \[ -n "\${CGC_INDEX_REPOS:-}" \]; then/if false; then/'
 m ensure-clones-private UPD 's/if \[ "\$CGC_SURFACE" = "pub" \] \&\& printf/if false \&\& printf/'
+m pvt-clones-every-private UPD 's/if \[ "\$CGC_SURFACE" = "pvt" \] \&\& jq/if false \&\& jq/'
+m stale-deploy-key IDX 's/CGC_DEPLOY_KEY_cloud_me_pvt_data:/CGC_DEPLOY_KEY_cloud_data:/'
 m kg-both-always RST 's/\*)    if \[ "\${CGC_INCLUDE_PRIVATE:-0}" = "1" \]; then _kg_pub=0; _kg_pvt=1; else _kg_pub=1; _kg_pvt=0; fi ;;/*) _kg_pub=1; _kg_pvt=1 ;;/'
 m pvt-from-public IDX 's/\[ "\$PRIV" = "true" \] ||/true ||/'
 m pub-self-hosted IDX "s/runs-on: \${{ inputs.surface == 'pvt' \&\& inputs.runner || 'ubuntu-latest' }}/runs-on: \${{ inputs.runner }}/"

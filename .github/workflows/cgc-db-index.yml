@@ -289,8 +289,8 @@ jobs:
           CGC_BUDGET_MIN: "285"
           # Deploy keys reach only the private caller (a public caller has none to pass).
           # update.sh's ensure_repos reads CGC_DEPLOY_KEY_<local_dir folded to _>.
-          CGC_DEPLOY_KEY_cloud_data: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
-          CGC_DEPLOY_KEY_cloud_my_ai_memory: ${{ secrets.CLOUD_MY_AI_MEMORY_DEPLOY_KEY }}
+          CGC_DEPLOY_KEY_cloud_me_pvt_data: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          CGC_DEPLOY_KEY_cloud_me_pvt_my_ai: ${{ secrets.CLOUD_MY_AI_MEMORY_DEPLOY_KEY }}
           # Private caller (logs verified private above): full octocode output. Public
           # caller: private-repo output is redacted by update.sh regardless.
           CGC_LOG_REDACT: ${{ inputs.surface == 'pvt' && 'off' || '' }}
@@ -329,8 +329,8 @@ jobs:
           CGC_BUDGET_MIN: ${{ inputs.phase == 'both' && '300' || '285' }}
           # Hard deadline, minutes after the job clock: budget + 30, below the 350-min job.
           CGC_STEP_DEADLINE_MIN: ${{ inputs.phase == 'both' && '330' || '315' }}
-          CGC_DEPLOY_KEY_cloud_data: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
-          CGC_DEPLOY_KEY_cloud_my_ai_memory: ${{ secrets.CLOUD_MY_AI_MEMORY_DEPLOY_KEY }}
+          CGC_DEPLOY_KEY_cloud_me_pvt_data: ${{ secrets.CLOUD_DATA_DEPLOY_KEY }}
+          CGC_DEPLOY_KEY_cloud_me_pvt_my_ai: ${{ secrets.CLOUD_MY_AI_MEMORY_DEPLOY_KEY }}
           CGC_LOG_REDACT: ${{ inputs.surface == 'pvt' && 'off' || '' }}
         run: |
           left=$(( CGC_START_TS + CGC_STEP_DEADLINE_MIN * 60 - $(date +%s) ))
